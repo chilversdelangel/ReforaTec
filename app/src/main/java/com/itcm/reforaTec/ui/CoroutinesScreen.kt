@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.system.measureTimeMillis
@@ -76,18 +78,19 @@ fun CoroutinesScreen() {
                 file1Time = "0ms"
                 file2Time = "0ms"
                 totalTime = "0ms"
+                
+                // Explicación de la práctica: Aquí se lanzan dos corrutinas concurrentes.
+                // El tiempo total es aproximadamente el del archivo más lento (3000ms),
+                // no la suma de ambos (5000ms).
                 scope.launch {
                     val time = measureTimeMillis {
-                        val deferred1 = async {
-                            val t = measureTimeMillis { delay(2002) }
-                            file1Time = "${t}ms"
+                        coroutineScope {
+                            val download1 = async { downloadFile(2002) }
+                            val download2 = async { downloadFile(3001) }
+                            
+                            file1Time = "${download1.await()}ms"
+                            file2Time = "${download2.await()}ms"
                         }
-                        val deferred2 = async {
-                            val t = measureTimeMillis { delay(3001) }
-                            file2Time = "${t}ms"
-                        }
-                        deferred1.await()
-                        deferred2.await()
                     }
                     totalTime = "${time}ms"
                 }
@@ -97,6 +100,16 @@ fun CoroutinesScreen() {
         ) {
             Text(text = "Iniciar Descargas", modifier = Modifier.padding(8.dp), fontSize = 18.sp)
         }
+    }
+}
+
+/**
+ * Función que simula la descarga de un archivo.
+ * Demuestra el uso de funciones suspendidas en corrutinas.
+ */
+suspend fun downloadFile(duration: Long): Long {
+    return measureTimeMillis {
+        delay(duration)
     }
 }
 
