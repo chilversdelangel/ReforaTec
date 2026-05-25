@@ -18,6 +18,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -39,10 +40,7 @@ fun TreesScreen(
 ) {
     val uiState by treesViewModel.treesUiState.collectAsState()
 
-    Scaffold(
-        topBar = { TreesTopAppBar() },
-        bottomBar = { TreesBottomAppBar() }
-    ) { innerPadding ->
+    Scaffold(topBar = { TreesTopAppBar() }, bottomBar = { TreesBottomAppBar() }) { innerPadding ->
         LazyColumn(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -51,7 +49,26 @@ fun TreesScreen(
                 .padding(16.dp)
         ) {
             items(uiState.treeStates) { treeState ->
-                TreeCard(state = treeState)
+                TreeCard(
+                    state = treeState,
+
+                    //
+                    updateCommonName = { newName ->
+                        treesViewModel.updateCommonName(treeState.id, newName)
+                    },
+                    updateServicesCount = {
+                        treesViewModel.updateServicesCount(treeState.id)
+                    }
+                    //
+
+                )
+
+                //
+                Card {
+                    Text("nombreComunEstado${treeState.id}: ${treeState.commonName}")
+                    Text("servicioCountEstado${treeState.id}: ${treeState.servicesCount}")
+                }
+                //
             }
         }
     }
@@ -73,7 +90,11 @@ fun TreesBottomAppBar() {
 }
 
 @Composable
-fun TreeCard(state: TreeState) {
+fun TreeCard(
+    state: TreeState,
+    updateCommonName: (String) -> Unit,
+    updateServicesCount: () -> Unit
+) {
     Card(
         Modifier.fillMaxWidth()
     ) {
@@ -85,7 +106,8 @@ fun TreeCard(state: TreeState) {
                     TreeCardDetails(
                         commonName = state.commonName,
                         value = state.value,
-                        scientificName = state.scientificName
+                        scientificName = state.scientificName,
+                        onCommonNameChange = updateCommonName,
                     )
                 }
                 Text(
@@ -95,19 +117,21 @@ fun TreeCard(state: TreeState) {
                 )
             }
         }
-        TreeCardButtons()
+        TreeCardButtons(updateServicesCount)
     }
 }
 
 @Composable
-fun TreeCardButtons() {
+fun TreeCardButtons(
+    updateServicesCount: () -> Unit
+) {
     Row(
         horizontalArrangement = Arrangement.SpaceEvenly,
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 16.dp)
     ) {
-        Button(onClick = {}) { Text("Servicio") }
+        Button(onClick = { updateServicesCount() }) { Text("Servicio") }
         Button(onClick = {}) { Text("Historial") }
         Button(onClick = {}) { Text("Más") }
     }
@@ -132,20 +156,29 @@ fun TreeCardImage(
 fun TreeCardDetails(
     commonName: String,
     value: String,
-    scientificName: String
+    scientificName: String,
+    onCommonNameChange: (String) -> Unit,
 ) {
     Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.fillMaxWidth()
+        horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()
     ) {
-        Text(
-            commonName,
-            style = MaterialTheme.typography.titleLarge
-        )
-        Spacer(modifier = Modifier.height(8.dp))
+//        Text(
+//            commonName, style = MaterialTheme.typography.titleLarge
+//        )
+//        Spacer(modifier = Modifier.height(8.dp))
 
         Text(value)
         Spacer(modifier = Modifier.height(8.dp))
+
+        //
+        OutlinedTextField(
+            value = commonName,
+            onValueChange = onCommonNameChange,
+            label = { Text("Nombre común") },
+            singleLine = true
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        //
 
         Text(scientificName)
         Spacer(modifier = Modifier.height(8.dp))

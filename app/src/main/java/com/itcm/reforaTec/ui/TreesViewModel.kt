@@ -27,11 +27,40 @@ class TreesViewModel(
                 commonName = tree.commonName,
                 scientificName = tree.scientificName,
                 value = tree.value,
-                servicesCount = 0,
-                historyCount = 0
+                servicesCount = 0
             )
         }
 
         _treesUiState.value = TreesUiState(treeStates = treesWithState)
+    }
+
+    fun updateCommonName(
+        treeId: Int, newCommonName: String
+    ) {
+        val currentTrees = _treesUiState.value.treeStates
+
+        val updatedTrees = currentTrees.map { tree ->
+            if (tree.id == treeId) {
+                tree.copy(commonName = newCommonName)
+            } else {
+                tree
+            }
+        }
+
+        _treesUiState.value = TreesUiState(treeStates = updatedTrees)
+    }
+
+    fun updateServicesCount(treeId: Int) {
+        val currentTrees = _treesUiState.value.treeStates
+
+        val updatedTrees = currentTrees.map { tree ->
+            if (tree.id == treeId) {
+                tree.copy(servicesCount = tree.servicesCount + 1)
+            } else {
+                tree
+            }
+        }
+
+        _treesUiState.value = TreesUiState(treeStates = updatedTrees)
     }
 }
