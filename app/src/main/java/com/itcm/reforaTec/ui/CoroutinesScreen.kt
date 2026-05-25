@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,45 +41,49 @@ fun CoroutinesScreen() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp),
+            .padding(top = 100.dp, start = 32.dp, end = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Top
     ) {
         Text(
             text = "Corutinas",
-            style = MaterialTheme.typography.headlineLarge,
+            style = MaterialTheme.typography.headlineLarge.copy(fontSize = 40.sp),
             fontWeight = FontWeight.Bold,
             modifier = Modifier
                 .align(Alignment.Start)
-                .padding(bottom = 32.dp)
+                .padding(bottom = 64.dp)
         )
 
         FileStatus(name = "File1", time = file1Time)
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(48.dp))
         FileStatus(name = "File2", time = file2Time)
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(64.dp))
+        
         HorizontalDivider(modifier = Modifier.padding(horizontal = 48.dp), thickness = 2.dp, color = Color.Black)
         Text(
             text = "Tiempo Total: $totalTime",
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineSmall.copy(fontSize = 28.sp),
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(top = 8.dp)
+            modifier = Modifier.padding(vertical = 12.dp)
         )
         HorizontalDivider(modifier = Modifier.padding(horizontal = 48.dp), thickness = 2.dp, color = Color.Black)
 
-        Spacer(modifier = Modifier.height(64.dp))
+        Spacer(modifier = Modifier.height(80.dp))
 
         Button(
             onClick = {
+                file1Time = "0ms"
+                file2Time = "0ms"
+                totalTime = "0ms"
                 scope.launch {
                     val time = measureTimeMillis {
                         val deferred1 = async {
-                            val t = measureTimeMillis { delay(2000) }
+                            val t = measureTimeMillis { delay(2002) }
                             file1Time = "${t}ms"
                         }
                         val deferred2 = async {
-                            val t = measureTimeMillis { delay(3000) }
+                            val t = measureTimeMillis { delay(3001) }
                             file2Time = "${t}ms"
                         }
                         deferred1.await()
@@ -87,9 +91,11 @@ fun CoroutinesScreen() {
                     }
                     totalTime = "${time}ms"
                 }
-            }
+            },
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6750A4)),
+            modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp)
         ) {
-            Text(text = "Iniciar Descargas")
+            Text(text = "Iniciar Descargas", modifier = Modifier.padding(8.dp), fontSize = 18.sp)
         }
     }
 }
